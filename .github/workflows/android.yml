@@ -22,6 +22,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.5.0'
+          cache-read-only: ${{ github.event_name != 'pull_request' && github.ref != 'refs/heads/main' }}
       - name: Install Android SDK
         shell: bash
         run: |
@@ -35,7 +36,10 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
-          if ! gradle --no-daemon :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleReview :app:assembleCinema :app:assembleCinemafix; then
+          if ! gradle --no-daemon --build-cache --console=plain :app:assembleDebug :app:assembleReview :app:assembleCinema :app:assembleCinemafix; then
+            exit 1
+          fi
+          if ! gradle --no-daemon --no-build-cache --console=plain :app:testDebugUnitTest :app:lintDebug; then
             find app/build -name 'lint-results-debug.txt' -print -exec cat {} + || true
             exit 1
           fi

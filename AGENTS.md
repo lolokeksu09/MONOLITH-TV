@@ -12,3 +12,6 @@
 - Do not commit signing keys, credentials, debug binaries, proprietary artwork, logs containing network secrets, or other personal data.
 - Android CI must run testDebugUnitTest, lintDebug and assembleDebug. Release builds are blocked until stable signing and device acceptance are set up.
 
+
+## CI efficiency baseline
+Follow the [Ventry CI efficiency standard](https://github.com/lolokeksu09/ventry-engineering-architecture/blob/main/docs/QUALITY-GATES.md#cicd-efficiency-standard-mandatory-for-architecture-audits). Cache compatible build outputs for all existing preview variants, run unit tests and lint without cached verdicts, preserve every APK variant and artifact identity. Do not copy phone emulator scenarios into TV hardware acceptance. Compare actual cold/warm runs; no claimed improvement until measured. Signing and hardware acceptance rules remain unchanged.
