@@ -1,5 +1,7 @@
 # MONOLITH TV engineering rules
 
+Start with [REPO_MAP.md](REPO_MAP.md) to locate the relevant implementation and tests.
+
 - Repository: `lolokeksu09/MONOLITH-TV`. Production application ID: `dev.monolith.tv`; preview uses `dev.monolith.tv.preview`. Never reuse `dev.monolith.launcher`, the mobile MONOLITH signing certificate, or mobile data keys.
 - TV first: remote D-pad, OK, Back, focus visibility, accessibility, 10-foot readability. No touchscreen dependency.
 - Installed app icons must be drawn using the Android-provided original Drawable. No transforms, tint, masks, forced backgrounds, saturation changes, generated art or icon replacements. Focus decoration belongs to the surrounding tile, not to the artwork.
