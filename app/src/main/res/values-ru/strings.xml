@@ -19,6 +19,7 @@
     <string name="loading">Загрузка приложений…</string>
     <string name="no_apps">Приложения не найдены. Проверьте установленные приложения в настройках.</string>
     <string name="no_favorites">В избранном пока пусто. Выберите «Все» и нажмите MENU на приложении.</string>
+    <string name="catalog_stale">Сбой обновления</string>
     <string name="catalog_error">Не удалось обновить приложения. Проверьте их в настройках Android.</string>
     <string name="favorite">Избранное</string>
     <string name="app_unavailable">Не удалось открыть приложение</string>

@@ -19,6 +19,7 @@
     <string name="loading">Loading installed apps…</string>
     <string name="no_apps">No launchable apps found. Open Settings to check installed apps.</string>
     <string name="no_favorites">No favorites yet. Select All and press MENU on an app.</string>
+    <string name="catalog_stale">Refresh failed</string>
     <string name="catalog_error">Could not refresh apps. Check the installed apps in Android Settings.</string>
     <string name="favorite">Favorite</string>
     <string name="app_unavailable">The app is unavailable</string>

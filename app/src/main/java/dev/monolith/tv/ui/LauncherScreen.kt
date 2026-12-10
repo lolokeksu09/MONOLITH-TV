@@ -150,7 +150,8 @@ fun LauncherScreen(
 
     // Follow stable component identity when favorites re-sort the dock. When
     // the last favorite disappears, put focus on its still-visible tab.
-    LaunchedEffect(visible, settingsVisible, loading, favoritesOnly) {
+    val visibleKeys = remember(visible) { visible.map { it.component.flattenToString() } }
+    LaunchedEffect(visibleKeys, favoritePackages, settingsVisible, loading, favoritesOnly) {
         if (settingsVisible || loading) return@LaunchedEffect
         if (visible.isEmpty()) {
             withFrameNanos { }
@@ -159,7 +160,7 @@ fun LauncherScreen(
             return@LaunchedEffect
         }
         val key = resolveDockFocusKey(
-            visible.map { it.component.flattenToString() },
+            visibleKeys,
             restoreKey ?: focusedKey
         ) ?: return@LaunchedEffect
         val index = visible.indexOfFirst { it.component.flattenToString() == key }
@@ -269,7 +270,14 @@ fun LauncherScreen(
                         fontSize = if (spec.short) 11.sp else 13.sp
                     )
                     Spacer(Modifier.weight(1f))
-                    if (!spec.short && visible.isNotEmpty()) {
+                    if (catalogError && visible.isNotEmpty()) {
+                        Text(
+                            text = stringResource(R.string.catalog_stale),
+                            color = Soft,
+                            fontSize = if (spec.short) 11.sp else 12.sp,
+                            maxLines = 1
+                        )
+                    } else if (!spec.short && visible.isNotEmpty()) {
                         Text(
                             text = stringResource(R.string.dock_hint),
                             color = Soft,

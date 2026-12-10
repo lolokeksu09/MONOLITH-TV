@@ -416,3 +416,10 @@ UX-copy issues are VERIFIED FIXED on BOXY.** Overall release/device
 acceptance remains *pre-alpha* because the checks above are still pending.
 Screenshots reside in the private `vitrum-tv-bridge` repository; do
 not copy them into this public project.
+
+## TV-08 catalog refresh acceptance (VEP pilot)
+
+- [ ] On BOXY, add/remove/disable/re-enable a disposable launchable test app while MONOLITH is foreground (or return after Settings); verify list and selected tile recover without restarting the launcher.
+- [ ] Update a disposable app without removing its preferences; verify the final package label/icon and stable favorite identity. No user app uninstall, default HOME change or data wipe required.
+- [ ] Verify pause/resume and repeated package events do not leave a stale or permanently loading catalog; when enumeration is denied, the last good list remains visible with an error indication, or initial empty error is shown.
+- [ ] Check All/Favorites, D-pad focus and Settings round-trip after refresh on 1080p and a supported short viewport; confirm no focus trap or unexpected selection. JVM tests and builds do not prove these device observations.

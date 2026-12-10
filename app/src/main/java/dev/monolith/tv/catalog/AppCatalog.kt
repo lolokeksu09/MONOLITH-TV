@@ -26,11 +26,9 @@ class AppCatalog(context: Context) {
         val result = linkedMapOf<String, TvApp>()
         for (category in listOf(Intent.CATEGORY_LEANBACK_LAUNCHER, Intent.CATEGORY_LAUNCHER)) {
             val intent = Intent(Intent.ACTION_MAIN).addCategory(category)
-            val matches = try {
-                packageManager.queryIntentActivities(intent, 0)
-            } catch (_: SecurityException) {
-                emptyList()
-            }
+            // A denied query is not an empty catalog. Let the activity retain
+            // the last complete snapshot and expose the refresh failure.
+            val matches = packageManager.queryIntentActivities(intent, 0)
 
             for (match in matches) {
                 val info = match.activityInfo ?: continue
