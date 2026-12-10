@@ -31,7 +31,7 @@ dev.monolith.tv
 - `<queries>` declares MAIN/LEANBACK_LAUNCHER and MAIN/LAUNCHER for Android 11+ visibility.
 - Deduplicate launch activities by package (prefer Leanback candidate); handle removed/disabled target and SecurityException.
 - Do not request QUERY_ALL_PACKAGES or use undocumented device-specific shortcuts.
-- Async enumeration with stale job cancellation; refresh on resume; user-selected favorite-first or alphabetical sorting.
+- Async enumeration with stale job cancellation; refresh on resume and foreground package added/removed/changed/replaced broadcasts. Coalesce package events, unregister on pause and retain the last successful catalog if a query fails; user-selected favorite-first or alphabetical sorting. No new package visibility or permissions.
 
 ## Lifecycle and persistence
 

@@ -1,8 +1,12 @@
 package dev.monolith.tv
 
 import android.content.ActivityNotFoundException
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.IntentFilter
 import android.content.Intent
 import android.os.Bundle
+import android.os.Build
 import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -11,6 +15,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.lifecycleScope
 import androidx.tv.material3.MaterialTheme
 import dev.monolith.tv.catalog.AppCatalog
+import dev.monolith.tv.catalog.CatalogSnapshot
 import dev.monolith.tv.catalog.LauncherOptions
 import dev.monolith.tv.catalog.TvApp
 import dev.monolith.tv.storage.FavoritesStore
@@ -20,6 +25,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
 class MainActivity : ComponentActivity() {
@@ -28,9 +34,22 @@ class MainActivity : ComponentActivity() {
     private lateinit var optionsStore: LauncherOptionsStore
     private var catalogJob: Job? = null
 
-    private val apps = mutableStateOf<List<TvApp>>(emptyList())
-    private val loading = mutableStateOf(true)
-    private val catalogError = mutableStateOf(false)
+    private val snapshot = mutableStateOf(CatalogSnapshot<TvApp>())
+    private var observingPackages = false
+    private val packageReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            if (!observingPackages || intent.data?.scheme != "package") return
+            // An update has a final PACKAGE_REPLACED event; avoid transient removal.
+            if (intent.action == Intent.ACTION_PACKAGE_REMOVED &&
+                intent.getBooleanExtra(Intent.EXTRA_REPLACING, false)) return
+            if (intent.action == Intent.ACTION_PACKAGE_ADDED ||
+                intent.action == Intent.ACTION_PACKAGE_REMOVED ||
+                intent.action == Intent.ACTION_PACKAGE_CHANGED ||
+                intent.action == Intent.ACTION_PACKAGE_REPLACED) {
+                refreshCatalog(debounce = true)
+            }
+        }
+    }
     private val favorites = mutableStateOf<Set<String>>(emptySet())
     private val options = mutableStateOf(LauncherOptions())
 
@@ -45,10 +64,10 @@ class MainActivity : ComponentActivity() {
         setContent {
             MaterialTheme {
                 LauncherScreen(
-                    apps = apps.value,
+                    apps = snapshot.value.apps,
                     favoritePackages = favorites.value,
-                    loading = loading.value,
-                    catalogError = catalogError.value,
+                    loading = snapshot.value.loading,
+                    catalogError = snapshot.value.failed,
                     options = options.value,
                     onLaunch = ::launchApp,
                     onToggleFavorite = { pkg ->
@@ -66,13 +85,50 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        observePackageChanges()
         refreshCatalog()
     }
 
-    private fun refreshCatalog() {
+    override fun onPause() {
+        observingPackages = false
+        // A failed registration is not paired with an unregister call.
+        if (receiverRegistered) {
+            unregisterReceiver(packageReceiver)
+            receiverRegistered = false
+        }
         catalogJob?.cancel()
-        loading.value = apps.value.isEmpty()
+        super.onPause()
+    }
+
+    private var receiverRegistered = false
+
+    @Suppress("DEPRECATION")
+    private fun observePackageChanges() {
+        val filter = IntentFilter().apply {
+            addAction(Intent.ACTION_PACKAGE_ADDED)
+            addAction(Intent.ACTION_PACKAGE_REMOVED)
+            addAction(Intent.ACTION_PACKAGE_CHANGED)
+            addAction(Intent.ACTION_PACKAGE_REPLACED)
+            addDataScheme("package")
+        }
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                registerReceiver(packageReceiver, filter, Context.RECEIVER_NOT_EXPORTED)
+            } else {
+                registerReceiver(packageReceiver, filter)
+            }
+            receiverRegistered = true
+            observingPackages = true
+        } catch (_: SecurityException) {
+            // OEM registration restrictions must not prevent the resume refresh.
+        }
+    }
+
+    private fun refreshCatalog(debounce: Boolean = false) {
+        catalogJob?.cancel()
+        snapshot.value = snapshot.value.refreshing()
         catalogJob = lifecycleScope.launch {
+            if (debounce) delay(250)
             val result = try {
                 withContext(Dispatchers.IO) { catalog.list() }
             } catch (cancelled: CancellationException) {
@@ -81,13 +137,7 @@ class MainActivity : ComponentActivity() {
                 null
             }
 
-            if (result == null) {
-                catalogError.value = true
-            } else {
-                apps.value = result
-                catalogError.value = false
-            }
-            loading.value = false
+            snapshot.value = snapshot.value.completed(result)
         }
     }
 

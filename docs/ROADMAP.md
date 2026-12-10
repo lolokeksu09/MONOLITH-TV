@@ -24,7 +24,7 @@ These are **planned** milestones, not promises or shipped features.
 ## 0.2.0-alpha — first usable replacement
 
 - [x] Internal settings panel; [ ] explicit stock-home exit
-- [ ] Reliable app install/uninstall updates and launcher exceptions
+- [ ] Reliable app install/uninstall updates and launcher exceptions — foreground package-event refresh and last-good snapshot implemented in source; CI and BOXY acceptance required
 - [x] Favorite-first sort and focus-restoration implementation; [ ] physical D-pad acceptance
 - [ ] TV banner and original MONOLITH TV identity designed and approved
 - [ ] Official signed update channel
