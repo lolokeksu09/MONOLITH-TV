@@ -11,7 +11,7 @@ A custom HOME app can leave the device inconvenient to navigate if it crashes. M
 
 ## Return to stock
 
-On Android TV, open Settings > Apps > Default apps > Home app when this menu exists and select the stock launcher. Firmware menus vary.
+In MONOLITH TV, open Settings → Choose home launcher using the remote. Android opens its HOME selection screen when supported, otherwise general system Settings. If neither opens, the app shows an error and stays usable. The action does not change HOME or disable any launcher automatically. On Android TV, open Settings > Apps > Default apps > Home app when this menu exists and select the stock launcher. Firmware menus vary.
 
 If the preview is selected as HOME and fails, connect through an already authorized ADB session:
 
