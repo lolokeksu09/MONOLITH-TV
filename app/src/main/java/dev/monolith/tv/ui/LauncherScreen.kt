@@ -104,7 +104,8 @@ fun LauncherScreen(
     onLaunch: (TvApp) -> Unit,
     onToggleFavorite: (String) -> Unit,
     onOptionsChange: (LauncherOptions) -> Unit,
-    onOpenAndroidSettings: () -> Unit
+    onOpenAndroidSettings: () -> Unit,
+    onOpenHomeSettings: () -> Unit
 ) {
     var favoritesOnly by rememberSaveable { mutableStateOf(false) }
     var settingsVisible by rememberSaveable { mutableStateOf(false) }
@@ -236,6 +237,7 @@ fun LauncherScreen(
                     modifier = Modifier.fillMaxSize(),
                     onChange = onOptionsChange,
                     onSystemSettings = onOpenAndroidSettings,
+                    onHomeSettings = onOpenHomeSettings,
                     onClose = { settingsVisible = false }
                 )
             } else {
@@ -670,6 +672,7 @@ private fun SettingsStage(
     modifier: Modifier,
     onChange: (LauncherOptions) -> Unit,
     onSystemSettings: () -> Unit,
+    onHomeSettings: () -> Unit,
     onClose: () -> Unit
 ) {
     val firstRequester = remember { FocusRequester() }
@@ -738,6 +741,14 @@ private fun SettingsStage(
             value = "›",
             short = short,
             onClick = onSystemSettings
+        )
+        Spacer(Modifier.height(if (short) 7.dp else 14.dp))
+        SettingLine(
+            title = stringResource(R.string.home_settings),
+            subtitle = stringResource(R.string.home_settings_description),
+            value = "›",
+            short = short,
+            onClick = onHomeSettings
         )
         Spacer(Modifier.height(if (short) 8.dp else 16.dp))
         Text(

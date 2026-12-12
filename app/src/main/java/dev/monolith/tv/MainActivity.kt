@@ -77,7 +77,8 @@ class MainActivity : ComponentActivity() {
                         optionsStore.save(updated)
                         options.value = updated
                     },
-                    onOpenAndroidSettings = ::openAndroidSettings
+                    onOpenAndroidSettings = ::openAndroidSettings,
+                    onOpenHomeSettings = ::openHomeSettings
                 )
             }
         }
@@ -161,12 +162,23 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun openAndroidSettings() {
-        try {
-            startActivity(Intent(Settings.ACTION_SETTINGS))
-        } catch (_: ActivityNotFoundException) {
-            Toast.makeText(this, R.string.settings_unavailable, Toast.LENGTH_SHORT).show()
-        } catch (_: SecurityException) {
+        if (!tryOpenSettings(Settings.ACTION_SETTINGS)) {
             Toast.makeText(this, R.string.settings_unavailable, Toast.LENGTH_SHORT).show()
         }
+    }
+
+    private fun openHomeSettings() {
+        if (!openHomeSelection(::tryOpenSettings)) {
+            Toast.makeText(this, R.string.settings_unavailable, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun tryOpenSettings(action: String): Boolean = try {
+        startActivity(Intent(action))
+        true
+    } catch (_: ActivityNotFoundException) {
+        false
+    } catch (_: SecurityException) {
+        false
     }
 }
