@@ -36,4 +36,6 @@
     <string name="enabled">Включено</string>
     <string name="disabled">Выключено</string>
     <string name="settings_saved">Изменения сохраняются автоматически · BACK — к приложениям</string>
+    <string name="home_settings">Выбор домашнего экрана</string>
+    <string name="home_settings_description">Выберите штатный или другой лаунчер в Android</string>
 </resources>
