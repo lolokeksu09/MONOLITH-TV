@@ -36,4 +36,6 @@
     <string name="enabled">On</string>
     <string name="disabled">Off</string>
     <string name="settings_saved">Changes save automatically · BACK returns to apps</string>
+    <string name="home_settings">Choose home launcher</string>
+    <string name="home_settings_description">Select the stock or preferred launcher in Android</string>
 </resources>
